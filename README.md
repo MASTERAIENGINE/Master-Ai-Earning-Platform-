@@ -1,4 +1,4 @@
-# MASTER AI — Earning Platform (A–Z Full Code)
+# MASTER AI — Earning Platform 
 
 Repository: `https://github.com/MASTERAIENGINE/Master-Ai-Earning-Platform-`  
 GitHub Pages (Static Demo): `https://masteraiengine.github.io/Master-Ai-Earning-Platform-/`
