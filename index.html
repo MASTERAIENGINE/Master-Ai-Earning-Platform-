@@ -783,3 +783,63 @@
         function executeTrade() {
             const amt = parseFloat(document.getElementById('tradeAmount').value) || 0;
             const total = amt * current
+const API_BASE = window.location.hostname.includes('github.io')
+  ? '' // Render/Railway URL দিলে এখানে 'https://your-service.onrender.com' দিন
+  : '';
+
+let backendConnected = false;
+
+async function syncFromBackend() {
+  try {
+    const res = await fetch(`${API_BASE}/api/wallet`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('API unavailable');
+    const data = await res.json();
+    backendConnected = true;
+
+    balance = Number(data.wallet.balance || 0);
+    aiEarned = Number(data.wallet.aiEarned || 0);
+    if (data.prices && data.prices[activeCoin]) {
+      currentPrice = Number(data.prices[activeCoin]);
+    }
+    updateBalanceUI();
+
+    const btn = document.getElementById('aiBotBtn');
+    if (btn) {
+      btn.innerHTML = data.wallet.aiBotActive
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> AI Engine Running (Stop)'
+        : '<i class="fa-solid fa-bolt"></i> Start AI Earning Engine';
+    }
+
+    if (Array.isArray(data.recentOrders) && data.recentOrders.length) {
+      const tbody = document.getElementById('orderHistoryBody');
+      tbody.innerHTML = data.recentOrders.map((o) => {
+        const colorClass = o.side === 'BUY' ? 'text-green' : 'text-red';
+        return `<tr>
+          <td>${o.time}</td>
+          <td>${o.pair}</td>
+          <td class="${colorClass}">${o.side}</td>
+          <td>$${Number(o.price).toFixed(2)}</td>
+          <td>${Number(o.amount).toFixed(4)}</td>
+          <td>$${Number(o.total).toFixed(2)}</td>
+        </tr>`;
+      }).join('');
+    }
+  } catch (_) {
+    backendConnected = false;
+  }
+}
+
+async function apiPost(route, payload) {
+  if (!backendConnected && window.location.hostname.includes('github.io')) return null;
+  const res = await fetch(`${API_BASE}${route}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+setInterval(syncFromBackend, 3000);
+syncFromBackend();
