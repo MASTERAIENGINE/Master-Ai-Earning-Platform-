@@ -36,7 +36,16 @@
         }
 
         /* Navbar */
-        header {
+        header {<div class="auth-wallet">
+  <div class="balance-badge">
+    <i class="fa-solid fa-wallet"></i> $<span id="navBalance">0.00</span> USDT
+  </div>
+  <span id="userLabel" style="font-size:12px; color:var(--text-muted);">Guest</span>
+  <button class="btn btn-gold" onclick="openModal('depositModal')">Deposit</button>
+  <button class="btn btn-outline" id="authBtn" onclick="openModal('authModal')">Login</button>
+  <button class="btn btn-outline" id="logoutBtn" style="display:none;" onclick="logoutUser()">Logout</button>
+</div>
+
             display: flex;
             justify-content: space-between;
             align-items: center;
