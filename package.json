@@ -1,5 +1,4 @@
-{
-  "name": "master-ai-exchange-backend",
+{  "name": "master-ai-exchange-backend",
   "version": "1.0.0",
   "description": "Backend API for Master AI Global Crypto Exchange & AI Earning Platform",
   "main": "server.js",
