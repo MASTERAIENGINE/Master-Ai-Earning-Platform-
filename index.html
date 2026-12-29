@@ -858,3 +858,13 @@ syncFromBackend();
     <input type="text" id="depositTxId" placeholder="bKash/Nagad/TRC20 TrxID" />
   </div>
 </div>
+function handleSessionExpired() {
+  authToken = '';
+  localStorage.removeItem('master_ai_token');
+  balance = 0;
+  aiEarned = 0;
+  updateAuthUI(null);
+  updateBalanceUI();
+  showToast('Session expired. Please Logout and Login again.', true);
+  openModal('authModal');
+}
