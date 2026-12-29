@@ -1050,5 +1050,9 @@ npm start
 - Start Command: `node server.js`
 - Environment Variables: `JWT_SECRET=<strong-random-secret>`
 ```
+git status
+git add package.json server.js index.html admin.html README.md .gitignore
+git commit -m "feat: upgrade to v3.0 with MongoDB Atlas, JWT auth, and admin panel"
+git push origin main
 
 
