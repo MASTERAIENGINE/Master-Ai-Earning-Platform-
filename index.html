@@ -471,7 +471,29 @@
             </div>
             <button class="btn btn-gold" onclick="openModal('depositModal')">Deposit</button>
         </div>
-    </header>
+    </header><header>
+  <div class="logo"><i class="fa-solid fa-cubes"></i><span>MASTER AI</span></div>
+
+  <div class="nav-links">
+    <a href="#" onclick="showToast('Live Markets Active')">Markets</a>
+    <a href="#" onclick="showToast('Spot Trading Active')">Trade</a>
+    <a href="#" onclick="openModal('depositModal')">Deposit</a>
+    <a href="#" onclick="openModal('withdrawModal')">Withdraw</a>
+    <a href="/admin">Admin</a>
+  </div>
+
+  <div class="auth-wallet">
+    <div class="balance-badge">
+      <i class="fa-solid fa-wallet"></i> $<span id="navBalance">0.00</span> USDT
+    </div>
+    <span id="userLabel" style="font-size:12px; color:var(--text-muted);">Guest</span>
+    <button class="btn btn-gold" onclick="openModal('depositModal')">Deposit</button>
+    <button class="btn btn-outline" onclick="openModal('withdrawModal')">Withdraw</button>
+    <button class="btn btn-outline" id="authBtn" onclick="openModal('authModal')">Login</button>
+    <button class="btn btn-outline" id="logoutBtn" style="display:none;" onclick="logoutUser()">Logout</button>
+  </div>
+</header>
+
 
     <!-- Live Ticker Bar -->
     <div class="ticker-bar">
