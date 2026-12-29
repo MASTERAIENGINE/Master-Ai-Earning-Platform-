@@ -23,6 +23,22 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2"
   }
+}{
+  "name": "master-ai-earning-platform",
+  "version": "3.0.0",
+  "description": "MASTER AI Global Exchange & AI Earning Platform with MongoDB Atlas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.4.0"
+  }
 }
+
 
 }
