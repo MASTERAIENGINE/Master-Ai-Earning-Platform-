@@ -1,3 +1,19 @@
+# MASTER AI — Earning Platform
+
+Repository: `https://github.com/MASTERAIENGINE/Master-Ai-Earning-Platform-`  
+GitHub Pages (Static Demo): `https://masteraiengine.github.io/Master-Ai-Earning-Platform-/`
+
+## Files
+- `index.html` — Trading & AI Earning UI
+- `admin.html` — Admin approval panel for deposits & withdrawals (`/admin`)
+- `server.js` — Express backend with JWT auth, wallet, trades, and admin endpoints
+- `package.json` — Dependencies (`express`, `cors`, `bcryptjs`, `jsonwebtoken`)
+- `.gitignore` — Ignores `node_modules/`, `data/`, and `.env`
+
+## Run Locally
+```bash
+npm install
+npm start
 # MASTER AI — Global Crypto Exchange & AI Earning Platform
 
 Repository: `https://github.com/MASTERAIENGINE/Master-Ai-Generated-Platform-`
