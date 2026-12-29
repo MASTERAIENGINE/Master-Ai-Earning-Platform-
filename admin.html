@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASTER AI | Admin Approval Panel</title>
+  <style>
+    :root {
+      --bg: #0b0e11;
+      --panel: #181a20;
+      --border: #2b3139;
+      --gold: #f0b90b;
+      --green: #0ecb81;
+      --red: #f6465d;
+      --text: #eaecef;
+      --muted: #848e9c;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .brand { color: var(--gold); font-weight: 800; font-size: 18px; }
+    .wrap { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 18px; margin-bottom: 18px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--gold); margin-top: 4px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input, button {
+      padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 700; }
+    .btn-gold { background: var(--gold); color: #0b0e11; border: none; }
+    .btn-approve { background: var(--green); color: #0b0e11; border: none; padding: 6px 10px; }
+    .btn-reject { background: var(--red); color: #fff; border: none; padding: 6px 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 12px; }
+    .status-PENDING { color: var(--gold); font-weight: 700; }
+    .status-APPROVED { color: var(--green); font-weight: 700; }
+    .status-REJECTED { color: var(--red); font-weight: 700; }
+    #msg { margin-top: 10px; font-size: 13px; color: var(--gold); }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">MASTER AI — ADMIN PANEL</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="/" style="color:var(--text); text-decoration:none; font-size:13px;">Exchange</a>
+      <button id="logoutBtn" onclick="logout()" style="display:none;">Logout</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="card" id="loginCard">
+      <h3 style="margin-top:0;">Admin Login</h3>
+      <div class="row">
+        <input id="email" type="email" value="admin@masterai.com" placeholder="Admin Email" />
+        <input id="password" type="password" placeholder="Password" />
+        <button class="btn-gold" onclick="login()">Sign In</button>
+      </div>
+      <div id="msg"></div>
+    </div>
+
+    <div id="panel" style="display:none;">
+      <div class="grid">
+        <div class="card" style="margin:0;">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-val" id="totalUsers">0</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="stat-label">Pending Requests</div>
+          <div class="stat-val" id="pendingCount">0</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="stat-label">Last Sync</div>
+          <div class="stat-val" id="lastSync" style="font-size:15px;">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">Transactions & Approvals</h3>
+          <button onclick="loadOverview()">Refresh</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>User</th><th>Type</th><th>Method / Ref</th>
+                <th>Amount</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Users</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Balance</th><th>AI Bot</th></tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '';
+    let token = localStorage.getItem('master_ai_admin_token') || '';
+
+    function setMsg(text) { document.getElementById('msg').textContent = text; }
+
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.error || 'Login failed');
+      if (data.user?.role !== 'ADMIN') return setMsg('Admin access only.');
+      token = data.token;
+      localStorage.setItem('master_ai_admin_token', token);
+      showPanel();
+      loadOverview();
+    }
+
+    function logout() {
+      token = '';
+      localStorage.removeItem('master_ai_admin_token');
+      document.getElementById('panel').style.display = 'none';
+      document.getElementById('loginCard').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'none';
+    }
+
+    function showPanel() {
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+    }
+
+    async function loadOverview() {
+      const res = await fetch(`${API_BASE}/api/admin/overview`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401 || res.status === 403) return logout();
+      const data = await res.json();
+
+      document.getElementById('totalUsers').textContent = data.totalUsers;
+      document.getElementById('pendingCount').textContent = data.pendingTransactions.length;
+      document.getElementById('lastSync').textContent = new Date().toLocaleTimeString();
+
+      document.getElementById('txBody').innerHTML = data.allTransactions.map(t => `
+        <tr>
+          <td>${t.id}</td>
+          <td>${t.userEmail || t.userId}</td>
+          <td>${t.type}</td>
+          <td>${t.method} / ${t.txId || t.address || '-'}</td>
+          <td>$${Number(t.amount).toFixed(2)}</td>
+          <td class="status-${t.status}">${t.status}</td>
+          <td>
+            ${t.status === 'PENDING' ? `
+              <button class="btn-approve" onclick="decide('${t.id}','APPROVE')">Approve</button>
+              <button class="btn-reject" onclick="decide('${t.id}','REJECT')">Reject</button>
+            ` : '-'}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">No transactions</td></tr>';
+
+      document.getElementById('usersBody').innerHTML = data.users.map(u => `
+        <tr>
+          <td>${u.id}</td><td>${u.name}</td><td>${u.email}</td>
+          <td>${u.role}</td><td>$${Number(u.balance).toFixed(2)}</td>
+          <td>${u.aiBotActive ? 'ON' : 'OFF'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function decide(id, decision) {
+      const res = await fetch(`${API_BASE}/api/admin/transactions/${id}/decide`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ decision })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Action failed');
+      loadOverview();
+    }
+
+    if (token) { showPanel(); loadOverview(); }
+  </script>
+</body>
+</html>
