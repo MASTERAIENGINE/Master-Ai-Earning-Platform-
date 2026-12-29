@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASTER AI | Global Crypto Exchange & AI Earning Platform</title>
+    <!-- Chart.js for Live Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0b0e11;
+            --bg-panel: #181a20;
+            --bg-hover: #2b3139;
+            --gold: #f0b90b;
+            --gold-hover: #fcd535;
+            --green: #0ecb81;
+            --red: #f6465d;
+            --text-main: #eaecef;
+            --text-muted: #848e9c;
+            --border: #2b3139;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--gold);
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .auth-wallet {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .balance-badge {
+            background: var(--bg-dark);
+            border: 1px solid var(--gold);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .btn-gold {
+            background-color: var(--gold);
+            color: #0b0e11;
+        }
+
+        .btn-gold:hover {
+            background-color: var(--gold-hover);
+        }
+
+        .btn-outline {
+            background-color: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background-color: #363c46;
+        }
+
+        /* Ticker Bar */
+        .ticker-bar {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            padding: 12px 24px;
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .pair-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .ticker-stat span:first-child {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .ticker-stat span:last-child {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .text-green { color: var(--green); }
+        .text-red { color: var(--red); }
+
+        /* Main Trading Grid */
+        .trading-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 4px;
+            padding: 4px;
+            min-height: calc(100vh - 130px);
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            padding: 14px;
+            border-radius: 2px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-main);
+        }
+
+        /* Order Book */
+        .orderbook-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            font-size: 12px;
+            padding: 4px 0;
+            position: relative;
+        }
+
+        .orderbook-row span:nth-child(2),
+        .orderbook-row span:nth-child(3) {
+            text-align: right;
+        }
+
+        .ob-header {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .ob-mid-price {
+            font-size: 18px;
+            font-weight: 700;
+            padding: 10px 0;
+            margin: 6px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Chart Area */
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chart-box {
+            height: 360px;
+            width: 100%;
+            position: relative;
+        }
+
+        .coin-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .coin-btn {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .coin-btn.active {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* Trade Form */
+        .trade-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .trade-tab {
+            padding: 10px;
+            text-align: center;
+            background: var(--bg-dark);
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .trade-tab.buy.active { background: var(--green); color: #fff; }
+        .trade-tab.sell.active { background: var(--red); color: #fff; }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .input-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--gold);
+        }
+
+        .input-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            font-weight: 600;
+        }
+
+        .input-box span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .pct-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .pct-btn {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 4px;
+            font-size: 11px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .pct-btn:hover {
+            border-color: var(--gold);
+            color: var(--text-main);
+        }
+
+        .btn-submit-trade {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        /* AI Auto-Earning Box */
+        .ai-card {
+            margin-top: 16px;
+            background: linear-gradient(135deg, #1e2329 0%, #14181d 100%);
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+            padding: 14px;
+        }
+
+        .ai-card h4 {
+            color: var(--gold);
+            font-size: 14px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ai-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        /* Open Orders / History Table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .history-table th {
+            text-align: left;
+            color: var(--text-muted);
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-table td {
+            padding: 8px;
+            border-bottom: 1px solid #22262e;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            background: var(--bg-panel);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            width: 92%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--green);
+            color: #0b0e11;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            display: none;
+            z-index: 3000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .trading-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-cubes"></i>
+            <span>MASTER AI</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" onclick="showToast('Live Markets Active')">Markets</a>
+            <a href="#" onclick="showToast('Spot Trading Active')">Trade</a>
+            <a href="#" onclick="openModal('depositModal')">Deposit</a>
+            <a href="#" onclick="openModal('withdrawModal')">Withdraw</a>
+            <a href="#" onclick="activateAIBot()">AI Earn</a>
+        </div>
+        <div class="auth-wallet">
+            <div class="balance-badge">
+                <i class="fa-solid fa-wallet"></i> $<span id="navBalance">10,000.00</span> USDT
+            </div>
+            <button class="btn btn-gold" onclick="openModal('depositModal')">Deposit</button>
+        </div>
+    </header>
+
+    <!-- Live Ticker Bar -->
+    <div class="ticker-bar">
+        <div class="pair-title" id="activePair">BTC/USDT</div>
+        <div class="ticker-stat">
+            <span>Mark Price</span>
+            <span id="livePrice" class="text-green">94,250.00</span>
+        </div>
+        <div class="ticker-stat">
+            <span>24h Change</span>
+            <span id="liveChange" class="text-green">+3.42%</span>
+        </div>
+        <div class="ticker-stat">
+            <span>24h High</span>
+            <span id="liveHigh">95,100.00</span>
+        </div>
+        <div class="ticker-stat">
+            <span>24h Low</span>
+            <span id="liveLow">91,800.00</span>
+        </div>
+        <div class="ticker-stat">
+            <span>AI Earnings (Today)</span>
+            <span id="aiEarnedDisplay" class="text-green">+$0.00</span>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="trading-grid">
+        <!-- Left: Order Book -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>Order Book</span>
+                <i class="fa-solid fa-signal text-green" style="font-size: 11px;"></i>
+            </div>
+            <div class="orderbook-row ob-header">
+                <span>Price(USDT)</span>
+                <span>Amount</span>
+                <span>Total</span>
+            </div>
+            <div id="asksBook"></div>
+            <div class="ob-mid-price">
+                <span id="obMidPrice" class="text-green">94,250.00</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Live Spread</span>
+            </div>
+            <div id="bidsBook"></div>
+        </div>
+
+        <!-- Center: Chart & Trade History -->
+        <div class="panel chart-container">
+            <div class="coin-selector">
+                <button class="coin-btn active" onclick="switchCoin('BTC', 94250, this)">BTC/USDT</button>
+                <button class="coin-btn" onclick="switchCoin('ETH', 3420, this)">ETH/USDT</button>
+                <button class="coin-btn" onclick="switchCoin('BNB', 685, this)">BNB/USDT</button>
+                <button class="coin-btn" onclick="switchCoin('SOL', 215, this)">SOL/USDT</button>
+            </div>
+            <div class="chart-box">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <div style="margin-top: 10px;">
+                <div class="panel-title">
+                    <span>My Orders & Transaction History</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Pair</th>
+                                <th>Type</th>
+                                <th>Price</th>
+                                <th>Amount</th>
+                                <th>Total (USDT)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderHistoryBody">
+                            <tr>
+                                <td colspan="6" style="text-align:center; color: var(--text-muted);">No orders placed yet. Start trading!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Buy/Sell Panel & AI Engine -->
+        <div class="panel">
+            <div class="trade-tabs">
+                <div class="trade-tab buy active" id="tabBuy" onclick="setTradeSide('BUY')">Buy</div>
+                <div class="trade-tab sell" id="tabSell" onclick="setTradeSide('SELL')">Sell</div>
+            </div>
+
+            <div class="input-group">
+                <label>
+                    <span>Available Balance</span>
+                    <span id="availableUsdt" style="color: var(--text-main);">10,000.00 USDT</span>
+                </label>
+                <div class="input-box">
+                    <input type="number" id="tradePrice" value="94250.00" readonly>
+                    <span>USDT</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>
+                    <span>Amount</span>
+                    <span id="amountUnit">BTC</span>
+                </label>
+                <div class="input-box">
+                    <input type="number" id="tradeAmount" placeholder="0.00" step="0.01" oninput="calcTotal()">
+                    <span id="amountUnitRight">BTC</span>
+                </div>
+            </div>
+
+            <div class="pct-buttons">
+                <button class="pct-btn" onclick="setPercent(0.25)">25%</button>
+                <button class="pct-btn" onclick="setPercent(0.50)">50%</button>
+                <button class="pct-btn" onclick="setPercent(0.75)">75%</button>
+                <button class="pct-btn" onclick="setPercent(1.0)">100%</button>
+            </div>
+
+            <div class="input-group">
+                <label><span>Total</span></label>
+                <div class="input-box">
+                    <input type="number" id="tradeTotal" placeholder="0.00" readonly>
+                    <span>USDT</span>
+                </div>
+            </div>
+
+            <button class="btn-submit-trade" id="submitTradeBtn" style="background-color: var(--green);" onclick="executeTrade()">
+                Buy BTC
+            </button>
+
+            <!-- AI Balance Earning Engine -->
+            <div class="ai-card">
+                <h4><i class="fa-solid fa-robot"></i> AI Auto-Balance Engine</h4>
+                <p>Enable AI Arbitrage & Yield Farming to earn automatic live balance updates every 5 seconds.</p>
+                <button class="btn btn-gold" style="width: 100%;" id="aiBotBtn" onclick="activateAIBot()">
+                    <i class="fa-solid fa-bolt"></i> Start AI Earning Engine
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div class="modal-overlay" id="depositModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Deposit Funds</h3>
+                <button class="close-btn" onclick="closeModal('depositModal')">&times;</button>
+            </div>
+            <div class="input-group">
+                <label><span>Payment Method</span></label>
+                <div class="input-box">
+                    <select id="depositMethod" style="width:100%; background:var(--bg-dark); color:var(--text-main); border:none; outline:none;">
+                        <option value="bKash">bKash (Instant BDT -> USDT)</option>
+                        <option value="Nagad">Nagad (Instant BDT -> USDT)</option>
+                        <option value="USDT_TRC20">USDT (TRC20 Network)</option>
+                        <option value="Bank">Bank Transfer</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label><span>Amount (USDT)</span></label>
+                <div class="input-box">
+                    <input type="number" id="depositAmount" placeholder="Enter amount e.g. 500">
+                    <span>USDT</span>
+                </div>
+            </div>
+            <button class="btn btn-gold" style="width: 100%; padding: 12px;" onclick="processDeposit()">Confirm Instant Deposit</button>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal-overlay" id="withdrawModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Withdraw Funds</h3>
+                <button class="close-btn" onclick="closeModal('withdrawModal')">&times;</button>
+            </div>
+            <div class="input-group">
+                <label><span>Destination Wallet / Number</span></label>
+                <div class="input-box">
+                    <input type="text" id="withdrawAddress" placeholder="017... or TRC20 Address">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><span>Amount (USDT)</span></label>
+                <div class="input-box">
+                    <input type="number" id="withdrawAmount" placeholder="Enter amount">
+                    <span>USDT</span>
+                </div>
+            </div>
+            <button class="btn btn-gold" style="width: 100%; padding: 12px;" onclick="processWithdraw()">Submit Withdraw Request</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">Notification</div>
+
+    <script>
+        // Core State
+        let balance = 10000.00;
+        let aiEarned = 0.00;
+        let activeCoin = 'BTC';
+        let currentPrice = 94250.00;
+        let tradeSide = 'BUY';
+        let aiInterval = null;
+        let priceHistory = [94010, 94080, 94040, 94150, 94120, 94200, 94180, 94260, 94210, 94250];
+        let timeLabels = Array.from({length: 10}, (_, i) => `-${10-i}s`);
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        const priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    label: 'BTC/USDT',
+                    data: priceHistory,
+                    borderColor: '#0ecb81',
+                    backgroundColor: 'rgba(14, 203, 129, 0.12)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: '#2b3139' }, ticks: { color: '#848e9c' } },
+                    y: { position: 'right', grid: { color: '#2b3139' }, ticks: { color: '#848e9c' } }
+                }
+            }
+        });
+
+        // Update Live Prices & Order Book every 1.5s
+        function updateMarket() {
+            const volatility = currentPrice * 0.0012;
+            const delta = (Math.random() - 0.48) * volatility;
+            currentPrice = Math.max(1, currentPrice + delta);
+
+            const isUp = delta >= 0;
+            const priceStr = currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            document.getElementById('livePrice').innerText = priceStr;
+            document.getElementById('livePrice').className = isUp ? 'text-green' : 'text-red';
+            document.getElementById('obMidPrice').innerText = priceStr;
+            document.getElementById('obMidPrice').className = isUp ? 'text-green' : 'text-red';
+            document.getElementById('tradePrice').value = currentPrice.toFixed(2);
+
+            // Update Chart
+            priceHistory.push(currentPrice);
+            if (priceHistory.length > 20) priceHistory.shift();
+            priceChart.data.labels = priceHistory.map((_, i) => i + 's');
+            priceChart.data.datasets[0].data = priceHistory;
+            priceChart.data.datasets[0].borderColor = isUp ? '#0ecb81' : '#f6465d';
+            priceChart.data.datasets[0].backgroundColor = isUp ? 'rgba(14,203,129,0.12)' : 'rgba(246,70,93,0.12)';
+            priceChart.update('none');
+
+            renderOrderBook();
+            calcTotal();
+        }
+
+        function renderOrderBook() {
+            let asksHtml = '';
+            let bidsHtml = '';
+            for (let i = 5; i >= 1; i--) {
+                const p = (currentPrice + i * (currentPrice * 0.0003)).toFixed(2);
+                const amt = (Math.random() * 1.5 + 0.1).toFixed(3);
+                asksHtml += `<div class="orderbook-row"><span class="text-red">${p}</span><span>${amt}</span><span>${(p*amt).toFixed(0)}</span></div>`;
+            }
+            for (let i = 1; i <= 5; i++) {
+                const p = (currentPrice - i * (currentPrice * 0.0003)).toFixed(2);
+                const amt = (Math.random() * 1.5 + 0.1).toFixed(3);
+                bidsHtml += `<div class="orderbook-row"><span class="text-green">${p}</span><span>${amt}</span><span>${(p*amt).toFixed(0)}</span></div>`;
+            }
+            document.getElementById('asksBook').innerHTML = asksHtml;
+            document.getElementById('bidsBook').innerHTML = bidsHtml;
+        }
+
+        function switchCoin(coin, basePrice, btn) {
+            activeCoin = coin;
+            currentPrice = basePrice;
+            priceHistory = Array.from({length: 10}, () => basePrice + (Math.random() - 0.5) * (basePrice * 0.005));
+            document.querySelectorAll('.coin-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('activePair').innerText = `${coin}/USDT`;
+            document.getElementById('amountUnit').innerText = coin;
+            document.getElementById('amountUnitRight').innerText = coin;
+            document.getElementById('submitTradeBtn').innerText = `${tradeSide === 'BUY' ? 'Buy' : 'Sell'} ${coin}`;
+            showToast(`Switched to ${coin}/USDT Live Market`);
+        }
+
+        function setTradeSide(side) {
+            tradeSide = side;
+            document.getElementById('tabBuy').classList.toggle('active', side === 'BUY');
+            document.getElementById('tabSell').classList.toggle('active', side === 'SELL');
+            const btn = document.getElementById('submitTradeBtn');
+            btn.style.backgroundColor = side === 'BUY' ? 'var(--green)' : 'var(--red)';
+            btn.innerText = `${side === 'BUY' ? 'Buy' : 'Sell'} ${activeCoin}`;
+        }
+
+        function setPercent(pct) {
+            const amount = (balance * pct) / currentPrice;
+            document.getElementById('tradeAmount').value = amount.toFixed(4);
+            calcTotal();
+        }
+
+        function calcTotal() {
+            const amt = parseFloat(document.getElementById('tradeAmount').value) || 0;
+            document.getElementById('tradeTotal').value = (amt * currentPrice).toFixed(2);
+        }
+
+        function executeTrade() {
+            const amt = parseFloat(document.getElementById('tradeAmount').value) || 0;
+            const total = amt * current
