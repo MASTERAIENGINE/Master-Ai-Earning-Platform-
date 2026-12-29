@@ -920,4 +920,13 @@ function handleSessionExpired() {
     ? all.join('')
     : '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No orders placed yet. Start trading!</td></tr>';
 }
+function syncTradePanelBalance() {
+  const availEl = document.getElementById('availableBalance'); // আপনার Available Balance span ID অনুযায়ী
+  if (!availEl) return;
+  if (!authToken) {
+    availEl.textContent = '0.00';
+  } else {
+    availEl.textContent = Number(balance || 0).toFixed(2);
+  }
+}
 
