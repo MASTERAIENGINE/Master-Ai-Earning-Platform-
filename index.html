@@ -694,7 +694,16 @@
     <!-- Toast Notification -->
     <div id="toast">Notification</div>
 
-    <script>
+    <script>function syncTradePanelBalance() {
+  const availEl = document.getElementById('availableBalance'); // আপনার Available Balance span ID 
+  if (!availEl) return;
+  if (!authToken) {
+    availEl.textContent = '0.00';
+  } else {
+    availEl.textContent = Number(balance || 0).toFixed(2);
+  }
+}
+
         // Core State
         let balance = 10000.00;
         let aiEarned = 0.00;
@@ -815,7 +824,7 @@
             const amt = parseFloat(document.getElementById('tradeAmount').value) || 0;
             const total = amt * current
 const API_BASE = window.location.hostname.includes('github.io')
-  ? '' // Render/Railway URL দিলে এখানে 'https://your-service.onrender.com' দিন
+  ? '' // Render/Railway URL https://your-service.onrender.com' দিন
   : '';
 
 let backendConnected = false;
@@ -921,7 +930,7 @@ function handleSessionExpired() {
     : '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No orders placed yet. Start trading!</td></tr>';
 }
 function syncTradePanelBalance() {
-  const availEl = document.getElementById('availableBalance'); // আপনার Available Balance span ID অনুযায়ী
+  const availEl = document.getElementById('availableBalance'); //  Available Balance span ID 
   if (!availEl) return;
   if (!authToken) {
     availEl.textContent = '0.00';
