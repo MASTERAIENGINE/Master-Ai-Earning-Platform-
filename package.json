@@ -9,5 +9,20 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.19.2"
+  }{
+  "name": "master-ai-earning-platform",
+  "version": "2.0.0",
+  "description": "Global Crypto Exchange & AI Earning Platform with Auth & Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
   }
+}
+
 }
