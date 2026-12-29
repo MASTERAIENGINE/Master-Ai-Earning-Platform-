@@ -889,4 +889,35 @@ function handleSessionExpired() {
   updateBalanceUI();
   showToast('Session expired. Please Logout and Login again.', true);
   openModal('authModal');
+}function renderCombinedHistory(orders = [], transactions = []) {
+  const tbody = document.getElementById('orderHistoryBody');
+  if (!tbody) return;
+
+  const orderRows = orders.map((o) => `
+    <tr>
+      <td>${o.time || '-'}</td>
+      <td>${o.pair}</td>
+      <td class="${o.side === 'BUY' ? 'text-green' : 'text-red'}">${o.side}</td>
+      <td>$${Number(o.price).toFixed(2)}</td>
+      <td>${Number(o.amount).toFixed(4)}</td>
+      <td>$${Number(o.total).toFixed(2)}</td>
+    </tr>
+  `);
+
+  const txRows = transactions.map((t) => `
+    <tr>
+      <td>${t.createdAt ? new Date(t.createdAt).toLocaleTimeString() : '-'}</td>
+      <td>${t.method || 'WALLET'}</td>
+      <td style="color:#f0b90b;">${t.type} (${t.status})</td>
+      <td>-</td>
+      <td>-</td>
+      <td>$${Number(t.amount).toFixed(2)}</td>
+    </tr>
+  `);
+
+  const all = [...txRows, ...orderRows];
+  tbody.innerHTML = all.length
+    ? all.join('')
+    : '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No orders placed yet. Start trading!</td></tr>';
 }
+
