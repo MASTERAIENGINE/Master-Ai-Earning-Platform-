@@ -1,18 +1,3 @@
-# MASTER AI — Earning Platform 
-
-Repository: `https://github.com/MASTERAIENGINE/Master-Ai-Earning-Platform-`  
-GitHub Pages (Static Demo): `https://masteraiengine.github.io/Master-Ai-Earning-Platform-/`
-
-This single Markdown bundle contains the complete A–Z code for **MASTER AI**, including:
-- JWT Auth (`register`, `login`, `Bearer` token sync)
-- User wallet, live simulated order book/ticker, Chart.js graph, Buy/Sell trading, AI Earning Engine toggle
-- Deposit/Withdraw request workflows with Admin approval (`/admin`)
-- JSON file persistence (`data/state.json`)
-
-> Note: Before handling real funds, replace local JSON persistence with PostgreSQL/MongoDB, enforce HTTPS + rate limiting, rotate default admin credentials, and verify payments/blockchain webhooks on the server.
-
----
-
 ## Project Structure
 
 ```text
