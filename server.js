@@ -825,4 +825,144 @@ app.get('/api/wallet/:userId', requireAuth, requireOwnership, async (req, res) =
 app.post('/api/admin/transactions/:id/decide', requireAuth, requireOwnerOrAdmin, async (req, res) => {
   // Approve or reject transaction logic
 });
+const express = require('express');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const cors = require('cors');
+const path = require('path');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+const MONGODB_URI = process.env.MONGODB_URI;
+const JWT_SECRET = process.env.JWT_SECRET;
+const OWNER_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+
+if (!MONGODB_URI || !JWT_SECRET) {
+  console.error('Missing MONGODB_URI or JWT_SECRET in Environment Variables');
+  process.exit(1);
+}
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname)));
+
+// --- Mongoose Schemas (v3.0) ---
+const userSchema = new mongoose.Schema({
+  email: { type: String, unique: true, required: true, lowercase: true, trim: true },
+  role: { type: String, enum: ['USER', 'ADMIN'], default: 'USER' },
+  balance: { type: Number, default: 0 }
+}, { timestamps: true });
+
+const transactionSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  type: { type: String, enum: ['DEPOSIT', 'WITHDRAW'], required: true },
+  amount: { type: Number, required: true, min: 0 },
+  status: { type: String, enum: ['PENDING', 'APPROVED', 'REJECTED'], default: 'PENDING' },
+  decidedBy: { type: String, default: null }
+}, { timestamps: true });
+
+const User = mongoose.model('User', userSchema);
+const Transaction = mongoose.model('Transaction', transactionSchema);
+
+// --- Auth & Ownership Middleware ---
+function requireAuth(req, res, next) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!token) return res.status(401).json({ error: 'Authentication required' });
+
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    return res.status(401).json({ error: 'Invalid or expired token' });
+  }
+}
+
+function requireOwnerOrAdmin(req, res, next) {
+  const email = (req.user.email || '').toLowerCase();
+  const isOwner = OWNER_EMAIL && email === OWNER_EMAIL;
+  const isAdmin = req.user.role === 'ADMIN';
+  if (!isOwner && !isAdmin) {
+    return res.status(403).json({ error: 'Forbidden: Admin or Owner required' });
+  }
+  next();
+}
+
+function requireOwnership(req, res, next) {
+  const targetId = req.params.userId || req.body.userId;
+  const email = (req.user.email || '').toLowerCase();
+  const isPrivileged = (OWNER_EMAIL && email === OWNER_EMAIL) || req.user.role === 'ADMIN';
+  if (!isPrivileged && String(req.user.id) !== String(targetId)) {
+    return res.status(403).json({ error: 'Forbidden: Own resource only' });
+  }
+  next();
+}
+
+// --- Health / Status ---
+app.get('/api/status', async (req, res) => {
+  const dbState = mongoose.connection.readyState; // 1 = connected
+  res.json({
+    version: '3.0.0',
+    service: 'Master AI Earning Platform',
+    dbConnected: dbState === 1
+  });
+});
+
+// --- User Wallet ---
+app.get('/api/wallet/:userId', requireAuth, requireOwnership, async (req, res) => {
+  const user = await User.findById(req.params.userId).select('email role balance');
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  res.json(user);
+});
+
+// --- Admin: Pending List ---
+app.get('/api/admin/transactions', requireAuth, requireOwnerOrAdmin, async (req, res) => {
+  const items = await Transaction.find().populate('userId', 'email balance').sort({ createdAt: -1 });
+  res.json(items);
+});
+
+// --- Admin: Approve / Reject ---
+app.post('/api/admin/transactions/:id/decide', requireAuth, requireOwnerOrAdmin, async (req, res) => {
+  const { decision } = req.body; // 'APPROVED' | 'REJECTED'
+  if (!['APPROVED', 'REJECTED'].includes(decision)) {
+    return res.status(400).json({ error: 'Invalid decision' });
+  }
+
+  const tx = await Transaction.findById(req.params.id);
+  if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+  if (tx.status !== 'PENDING') return res.status(409).json({ error: 'Already decided' });
+
+  const user = await User.findById(tx.userId);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  if (decision === 'APPROVED') {
+    if (tx.type === 'DEPOSIT') {
+      user.balance += tx.amount;
+    } else if (tx.type === 'WITHDRAW') {
+      if (user.balance < tx.amount) {
+        return res.status(400).json({ error: 'Insufficient user balance' });
+      }
+      user.balance -= tx.amount;
+    }
+    await user.save();
+  }
+
+  tx.status = decision;
+  tx.decidedBy = req.user.email || req.user.id;
+  await tx.save();
+
+  res.json({ transaction: tx, balance: user.balance });
+});
+
+// --- Start ---
+mongoose.connect(MONGODB_URI)
+  .then(() => {
+    console.log('MongoDB Atlas connected');
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  })
+  .catch((err) => {
+    console.error('MongoDB connection error:', err.message);
+    process.exit(1);
+  });
 
