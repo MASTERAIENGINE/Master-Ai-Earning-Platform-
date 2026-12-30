@@ -775,4 +775,54 @@ start().catch((err) => {
   console.error('Startup error:', err);
   process.exit(1);
 });
+const jwt = require('jsonwebtoken');
+
+const JWT_SECRET = process.env.JWT_SECRET;
+const OWNER_EMAIL = (process.env.ADMIN_EMAIL || 'admin@masterai.com').trim().toLowerCase();
+
+// 1. Verify JWT Authentication
+function requireAuth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded; // { id, email, role }
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: 'Invalid or expired token' });
+  }
+}
+
+// 2. Verify Owner or Admin Authority
+function requireOwnerOrAdmin(req, res, next) {
+  const isOwner = req.user.email?.toLowerCase() === OWNER_EMAIL;
+  const isAdmin = req.user.role === 'ADMIN';
+  if (!isOwner && !isAdmin) {
+    return res.status(403).json({ error: 'Forbidden: Owner or Admin authority required' });
+  }
+  next();
+}
+
+// 3. Verify Resource Ownership (User can only access their own data)
+function requireOwnership(req, res, next) {
+  const targetUserId = req.params.userId || req.body.userId;
+  const isOwner = req.user.email?.toLowerCase() === OWNER_EMAIL || req.user.role === 'ADMIN';
+  if (!isOwner && req.user.id !== targetUserId) {
+    return res.status(403).json({ error: 'Forbidden: You can only access your own data' });
+  }
+  next();
+}
+
+// Example Usage in Routes
+app.get('/api/wallet/:userId', requireAuth, requireOwnership, async (req, res) => {
+  // Fetch and return wallet data for req.params.userId from MongoDB
+});
+
+app.post('/api/admin/transactions/:id/decide', requireAuth, requireOwnerOrAdmin, async (req, res) => {
+  // Approve or reject transaction logic
+});
 
